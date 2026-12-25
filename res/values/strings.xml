@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="accessibility_desc">偵測到你選的車輛藍牙連線時，自動打開快速設定並點「行動熱點」磚開啟熱點；藍牙斷開 60 秒後自動關閉。只在連線／斷開事件發生時動作，不讀取其他畫面內容。</string>
+</resources>
