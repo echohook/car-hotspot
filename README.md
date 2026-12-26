@@ -77,3 +77,9 @@ bash build.sh
   locked leads with gesture tap; second attempt uses the other method.
 - Long-press the test button for a 10-second delayed toggle, to verify
   locked-screen behaviour without getting in the car.
+
+## v1.4 (2026-12-26)
+- Tile matching now scores candidates by size/checkable/clickable and
+  ignores tiny matches: a status-bar hotspot icon (59x49px at the top of
+  the screen) was being matched and tapped instead of the QS tile.
+- Log shows candidate count, chosen tile label and bounds.

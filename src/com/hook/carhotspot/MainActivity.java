@@ -160,7 +160,7 @@ public class MainActivity extends Activity {
 
         TextView note = new TextView(this);
         note.setText("設定一次就好：① 選你的車 ② 開啟用 ③ 啟用無障礙服務。"
-                + "「行動熱點」磚請放在快速設定第一頁。長按測試按鈕可延遲 10 秒切換，方便鎖定螢幕驗證。（v1.3）");
+                + "「行動熱點」磚請放在快速設定第一頁。長按測試按鈕可延遲 10 秒切換，方便鎖定螢幕驗證。（v1.4）");
         note.setTextSize(13);
         note.setTextColor(Color.GRAY);
         note.setPadding(0, dp(12), 0, 0);

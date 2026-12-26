@@ -458,13 +458,37 @@ public class HotspotAccessibilityService extends AccessibilityService {
                 if (child != null) queue.add(child);
             }
         }
-        AccessibilityNodeInfo fallback = null;
+        // Score candidates: a real Quick Settings tile is a large checkable
+        // clickable area. Small matches near the top are status-bar icons
+        // (e.g. the hotspot indicator) and must never be tapped.
+        AccessibilityNodeInfo best = null;
+        long bestScore = -1;
         for (AccessibilityNodeInfo m : matches) {
             AccessibilityNodeInfo target = clickableAncestor(m);
-            if (target != null && target.isCheckable()) return m;
-            if (target != null && fallback == null) fallback = m;
+            AccessibilityNodeInfo scored = target != null ? target : m;
+            Rect b = new Rect();
+            scored.getBoundsInScreen(b);
+            if (b.width() < 80 || b.height() < 60) continue;
+            long score = (long) b.width() * b.height();
+            if (scored.isCheckable()) score += 10_000_000L;
+            if (target != null) score += 1_000_000L;
+            if (score > bestScore) {
+                bestScore = score;
+                best = m;
+            }
         }
-        return fallback != null ? fallback : (matches.isEmpty() ? null : matches.get(0));
+        if (best != null) {
+            AccessibilityNodeInfo target = clickableAncestor(best);
+            Rect b = new Rect();
+            (target != null ? target : best).getBoundsInScreen(b);
+            String desc = best.getContentDescription() == null
+                    ? "" : best.getContentDescription().toString();
+            String text = best.getText() == null ? "" : best.getText().toString();
+            Prefs.log(this, "磚候選 " + matches.size() + " 個，選「"
+                    + (text.isEmpty() ? desc : text) + "」範圍 "
+                    + b.left + "," + b.top + "-" + b.right + "," + b.bottom);
+        }
+        return best;
     }
 
     private AccessibilityNodeInfo clickableAncestor(AccessibilityNodeInfo node) {
