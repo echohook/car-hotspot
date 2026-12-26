@@ -67,3 +67,13 @@ bash build.sh
 - After clicking, tile/interface state is polled for ~5s; a second click
   (ACTION_CLICK) happens only if the tile positively still shows the old
   state. No blind re-clicks that could toggle the hotspot back off.
+
+## v1.3 (2026-12-26)
+- Root cause of gesture taps doing nothing: accessibility config was
+  missing `canPerformGestures="true"`, so dispatched gestures were dropped.
+  Added. After updating, toggle the accessibility service off/on once so
+  the new config takes effect.
+- Click order by lock state: unlocked leads with ACTION_CLICK (proven),
+  locked leads with gesture tap; second attempt uses the other method.
+- Long-press the test button for a 10-second delayed toggle, to verify
+  locked-screen behaviour without getting in the car.

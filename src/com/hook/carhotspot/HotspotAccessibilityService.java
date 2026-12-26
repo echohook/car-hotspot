@@ -341,12 +341,11 @@ public class HotspotAccessibilityService extends AccessibilityService {
                     + (desiredOn ? "開啟" : "關閉") + "，請手動確認");
             return;
         }
-        // First attempt: a real gesture tap (like a finger). Accessibility
-        // ACTION_CLICK on connectivity tiles can be a no-op while the
-        // keyguard is locked on some builds; a dispatched touch is not.
-        // Second attempt (only if the tile positively still shows the old
-        // state after polling): ACTION_CLICK.
-        boolean useGesture = clicks == 0;
+        // Unlocked: ACTION_CLICK is proven to work. Locked: it can be a
+        // no-op on connectivity tiles, so lead with a gesture tap (like a
+        // finger). Second attempt uses the other method, and only if the
+        // tile positively still shows the old state after polling.
+        boolean useGesture = wasLocked ? clicks == 0 : clicks > 0;
         boolean clicked = clickNode(tile, useGesture);
         Prefs.log(this, "已" + (useGesture ? "觸控點按" : "無障礙點擊") + "熱點磚"
                 + (clicked ? "" : "（送出失敗）"));
@@ -504,6 +503,8 @@ public class HotspotAccessibilityService extends AccessibilityService {
         }
         Rect bounds = new Rect();
         (target != null ? target : node).getBoundsInScreen(bounds);
+        Prefs.log(this, "熱點磚範圍 " + bounds.left + "," + bounds.top
+                + "-" + bounds.right + "," + bounds.bottom);
         if (bounds.isEmpty()) return false;
         Path path = new Path();
         path.moveTo(bounds.centerX(), bounds.centerY());

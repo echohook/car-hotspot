@@ -13,7 +13,7 @@ mkdir -p "$OUT/classes" "$OUT/dex"
 "$BT/aapt2" link -o "$OUT/unsigned.apk" -I "$PLATFORM" \
   --manifest AndroidManifest.xml \
   --min-sdk-version 31 --target-sdk-version 35 \
-  --version-code 3 --version-name 1.2 \
+  --version-code 4 --version-name 1.3 \
   "$OUT/compiled.zip"
 
 find src -name '*.java' > "$OUT/sources.txt"

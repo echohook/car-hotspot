@@ -124,6 +124,28 @@ public class MainActivity extends Activity {
                 }
             }
         });
+        testButton.setOnLongClickListener(new View.OnLongClickListener() {
+            @Override
+            public boolean onLongClick(View v) {
+                final HotspotAccessibilityService s =
+                        HotspotAccessibilityService.instance;
+                if (s == null) {
+                    Toast.makeText(MainActivity.this,
+                            "請先啟用無障礙服務", Toast.LENGTH_SHORT).show();
+                    return true;
+                }
+                Toast.makeText(MainActivity.this,
+                        "10 秒後切換熱點，請鎖定螢幕", Toast.LENGTH_LONG).show();
+                Prefs.log(MainActivity.this, "延遲測試：10 秒後切換（請鎖定螢幕）");
+                handler.postDelayed(new Runnable() {
+                    @Override
+                    public void run() {
+                        s.testToggle();
+                    }
+                }, 10_000);
+                return true;
+            }
+        });
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT);
@@ -138,7 +160,7 @@ public class MainActivity extends Activity {
 
         TextView note = new TextView(this);
         note.setText("設定一次就好：① 選你的車 ② 開啟用 ③ 啟用無障礙服務。"
-                + "「行動熱點」磚請放在快速設定第一頁。（v1.2）");
+                + "「行動熱點」磚請放在快速設定第一頁。長按測試按鈕可延遲 10 秒切換，方便鎖定螢幕驗證。（v1.3）");
         note.setTextSize(13);
         note.setTextColor(Color.GRAY);
         note.setPadding(0, dp(12), 0, 0);
