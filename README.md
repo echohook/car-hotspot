@@ -57,3 +57,13 @@ bash build.sh
 第一次編譯會在 `~/workspace/tools/` 產生簽名 keystore
 （可用 `CAR_HOTSPOT_KEYSTORE` 改路徑）；之後更新安裝必須用同一把鑰匙簽名，
 請自行備份 keystore 與密碼。
+
+## v1.2 (2026-12-26)
+- Field log showed the tile was found and "clicked" while locked, yet the
+  hotspot stayed off, and interface-based state detection returned unknown
+  on that device. First click is now a dispatched gesture tap (like a
+  finger) instead of accessibility ACTION_CLICK, which can be a no-op on
+  connectivity tiles while the keyguard is locked.
+- After clicking, tile/interface state is polled for ~5s; a second click
+  (ACTION_CLICK) happens only if the tile positively still shows the old
+  state. No blind re-clicks that could toggle the hotspot back off.

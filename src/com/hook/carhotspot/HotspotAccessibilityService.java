@@ -321,7 +321,9 @@ public class HotspotAccessibilityService extends AccessibilityService {
                     }
                 }, 700);
             } else {
-                finishToggle(wasLocked, "找不到熱點磚，請確認它在快速設定第一頁");
+                finishToggle(wasLocked, clicks > 0
+                        ? "已點熱點磚，但無法確認狀態"
+                        : "找不到熱點磚，請確認它在快速設定第一頁");
             }
             return;
         }
@@ -331,30 +333,82 @@ public class HotspotAccessibilityService extends AccessibilityService {
                     + (tileState == null ? "未知" : tileState ? "開啟" : "關閉"));
         }
         if (tileState != null && tileState == desiredOn) {
-            finishToggle(wasLocked, "熱點已是" + (desiredOn ? "開啟" : "關閉") + "狀態");
+            finishToggle(wasLocked, desiredOn ? "熱點已開啟" : "熱點已關閉");
             return;
         }
         if (clicks >= 2) {
-            finishToggle(wasLocked, "已點熱點磚，請確認熱點狀態");
+            finishToggle(wasLocked, "點了兩次熱點磚仍未"
+                    + (desiredOn ? "開啟" : "關閉") + "，請手動確認");
             return;
         }
-        boolean clicked = clickNode(tile);
+        // First attempt: a real gesture tap (like a finger). Accessibility
+        // ACTION_CLICK on connectivity tiles can be a no-op while the
+        // keyguard is locked on some builds; a dispatched touch is not.
+        // Second attempt (only if the tile positively still shows the old
+        // state after polling): ACTION_CLICK.
+        boolean useGesture = clicks == 0;
+        boolean clicked = clickNode(tile, useGesture);
+        Prefs.log(this, "已" + (useGesture ? "觸控點按" : "無障礙點擊") + "熱點磚"
+                + (clicked ? "" : "（送出失敗）"));
         if (!clicked) {
-            finishToggle(wasLocked, "熱點磚點擊失敗");
+            // Try the other method once before giving up.
+            if (clicks == 0) {
+                handler.postDelayed(new Runnable() {
+                    @Override
+                    public void run() {
+                        attemptFindTile(desiredOn, wasLocked, 3, 1);
+                    }
+                }, 600);
+            } else {
+                finishToggle(wasLocked, "熱點磚點擊失敗");
+            }
             return;
         }
+        verifyAfterClick(desiredOn, wasLocked, clicks + 1, 6, false);
+    }
+
+    /**
+     * Poll tile/interface state for up to ~4.8s after a click. Only re-click
+     * when the tile positively still shows the pre-click state; if the panel
+     * closed or state is unreadable, reopen Quick Settings once to look,
+     * and never click blind (that could toggle the hotspot back off).
+     */
+    private void verifyAfterClick(final boolean desiredOn, final boolean wasLocked,
+                                  final int clicks, final int pollsLeft,
+                                  final boolean reopened) {
         handler.postDelayed(new Runnable() {
             @Override
             public void run() {
                 Boolean now = HotspotState.isHotspotOn();
                 if (now != null && now == desiredOn) {
                     finishToggle(wasLocked, desiredOn ? "熱點已開啟" : "熱點已關閉");
-                } else {
-                    // Quick Settings usually stays open; re-check the tile.
-                    attemptFindTile(desiredOn, wasLocked, 3, clicks + 1);
+                    return;
                 }
+                AccessibilityNodeInfo tile = findHotspotTile();
+                Boolean ts = tile == null ? null : tileState(tile);
+                if (ts != null && ts == desiredOn) {
+                    finishToggle(wasLocked, desiredOn ? "熱點已開啟" : "熱點已關閉");
+                    return;
+                }
+                if (pollsLeft > 0) {
+                    verifyAfterClick(desiredOn, wasLocked, clicks,
+                            pollsLeft - 1, reopened);
+                    return;
+                }
+                if (tile == null && !reopened) {
+                    performGlobalAction(GLOBAL_ACTION_QUICK_SETTINGS);
+                    verifyAfterClick(desiredOn, wasLocked, clicks, 3, true);
+                    return;
+                }
+                if (ts != null && ts != desiredOn && clicks < 2) {
+                    Prefs.log(HotspotAccessibilityService.this,
+                            "磚狀態未變，換一種方式再點一次");
+                    attemptFindTile(desiredOn, wasLocked, 3, clicks);
+                    return;
+                }
+                finishToggle(wasLocked, "已點熱點磚，但無法確認狀態");
             }
-        }, 1800);
+        }, 800);
     }
 
     private final Runnable toggleWatchdog = new Runnable() {
@@ -442,19 +496,19 @@ public class HotspotAccessibilityService extends AccessibilityService {
         return null;
     }
 
-    private boolean clickNode(AccessibilityNodeInfo node) {
+    private boolean clickNode(AccessibilityNodeInfo node, boolean useGesture) {
         AccessibilityNodeInfo target = clickableAncestor(node);
-        if (target != null && target.performAction(AccessibilityNodeInfo.ACTION_CLICK)) {
-            return true;
+        if (!useGesture) {
+            return target != null
+                    && target.performAction(AccessibilityNodeInfo.ACTION_CLICK);
         }
-        // Fallback: tap the tile centre with a gesture.
         Rect bounds = new Rect();
         (target != null ? target : node).getBoundsInScreen(bounds);
         if (bounds.isEmpty()) return false;
         Path path = new Path();
         path.moveTo(bounds.centerX(), bounds.centerY());
         GestureDescription gesture = new GestureDescription.Builder()
-                .addStroke(new GestureDescription.StrokeDescription(path, 0, 80))
+                .addStroke(new GestureDescription.StrokeDescription(path, 0, 90))
                 .build();
         return dispatchGesture(gesture, null, null);
     }
