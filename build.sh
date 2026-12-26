@@ -3,6 +3,9 @@ set -euo pipefail
 cd "$(dirname "$0")"
 
 SDK="${ANDROID_SDK_ROOT:-$HOME/workspace/tools/android-sdk}"
+if ! command -v javac >/dev/null 2>&1 && [ -x "$HOME/workspace/tools/jdk/bin/javac" ]; then
+  PATH="$HOME/workspace/tools/jdk/bin:$PATH"
+fi
 PLATFORM="$SDK/platforms/android-35/android.jar"
 BT="$SDK/build-tools/35.0.0"
 OUT="build"
