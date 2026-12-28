@@ -91,3 +91,7 @@ bash build.sh
   on first launch. Cause of the 2026-12-28 service disable is unconfirmed.
 - Dark status-bar icons on the white background (clock/battery were
   white-on-white and invisible).
+
+## v1.6 (2026-12-29)
+- Apply status-bar window insets as top padding; edge-to-edge layout had
+  the title overlapping the clock/battery icons.

@@ -16,6 +16,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.provider.Settings;
 import android.view.View;
+import android.view.WindowInsets;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -173,12 +174,22 @@ public class MainActivity extends Activity {
 
         TextView note = new TextView(this);
         note.setText("設定一次就好：① 選你的車 ② 開啟用 ③ 啟用無障礙服務。"
-                + "「行動熱點」磚請放在快速設定第一頁。長按測試按鈕可延遲 10 秒切換，方便鎖定螢幕驗證。（v1.5）");
+                + "「行動熱點」磚請放在快速設定第一頁。長按測試按鈕可延遲 10 秒切換，方便鎖定螢幕驗證。（v1.6）");
         note.setTextSize(13);
         note.setTextColor(Color.GRAY);
         note.setPadding(0, dp(12), 0, 0);
         root.addView(note);
 
+        // Edge-to-edge (targetSdk 35): push content below the status bar
+        // so the title does not overlap the clock/battery icons.
+        root.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
+            @Override
+            public WindowInsets onApplyWindowInsets(View v, WindowInsets insets) {
+                int top = insets.getInsets(WindowInsets.Type.systemBars()).top;
+                v.setPadding(pad, pad + top, pad, pad);
+                return insets;
+            }
+        });
         ScrollView scroll = new ScrollView(this);
         scroll.addView(root);
         setContentView(scroll);
