@@ -83,3 +83,11 @@ bash build.sh
   ignores tiny matches: a status-bar hotspot icon (59x49px at the top of
   the screen) was being matched and tapped instead of the QS tile.
 - Log shows candidate count, chosen tile label and bounds.
+
+## v1.5 (2026-12-29)
+- If the car connects while the accessibility service is disabled, post a
+  high-importance notification (tap opens Accessibility settings) instead
+  of only logging silently. Added POST_NOTIFICATIONS permission, requested
+  on first launch. Cause of the 2026-12-28 service disable is unconfirmed.
+- Dark status-bar icons on the white background (clock/battery were
+  white-on-white and invisible).

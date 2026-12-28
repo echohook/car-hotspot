@@ -45,9 +45,22 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        // White app background needs dark status-bar icons, otherwise the
+        // clock/battery at the very top are white-on-white and invisible.
+        getWindow().setStatusBarColor(Color.WHITE);
+        getWindow().getDecorView().setSystemUiVisibility(
+                View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
+        java.util.List<String> needed = new ArrayList<>();
         if (checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT)
                 != PackageManager.PERMISSION_GRANTED) {
-            requestPermissions(new String[]{Manifest.permission.BLUETOOTH_CONNECT}, 1);
+            needed.add(Manifest.permission.BLUETOOTH_CONNECT);
+        }
+        if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
+                != PackageManager.PERMISSION_GRANTED) {
+            needed.add(Manifest.permission.POST_NOTIFICATIONS);
+        }
+        if (!needed.isEmpty()) {
+            requestPermissions(needed.toArray(new String[0]), 1);
         }
 
         int pad = dp(24);
@@ -160,7 +173,7 @@ public class MainActivity extends Activity {
 
         TextView note = new TextView(this);
         note.setText("設定一次就好：① 選你的車 ② 開啟用 ③ 啟用無障礙服務。"
-                + "「行動熱點」磚請放在快速設定第一頁。長按測試按鈕可延遲 10 秒切換，方便鎖定螢幕驗證。（v1.4）");
+                + "「行動熱點」磚請放在快速設定第一頁。長按測試按鈕可延遲 10 秒切換，方便鎖定螢幕驗證。（v1.5）");
         note.setTextSize(13);
         note.setTextColor(Color.GRAY);
         note.setPadding(0, dp(12), 0, 0);
